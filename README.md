@@ -20,7 +20,7 @@ cd newm-next-py
 ./install.sh
 ```
 
-It asks for your terminal, your keyboard layout, and whether you want the desktop shell (bar, launcher, notifications, quick settings, lock screen). Then it installs the missing packages, builds newm, writes a configuration and adds newm to the login screen. Log out and choose "newm (python)", or run `start-newm` from a TTY.
+It asks for your terminal, your keyboard layout, and, if newm-next-shell is next to this directory, whether you want that desktop shell (bar, launcher, notifications, quick settings, lock screen). Then it installs the missing packages, builds newm, writes a configuration and adds newm to the login screen. Log out and choose "newm (python)", or run `start-newm` from a TTY.
 
 Without questions: `./install.sh --yes --terminal kitty --keyboard azerty --no-shell`. `./install.sh --help` lists all options.
 
@@ -84,7 +84,10 @@ These are the keys of the configuration written by the installer, all of them ca
 `~/.config/newm/config.py`, for example:
 
 ```python
-outputs = [{'name': "eDP-1", 'scale': 1.5}]
+outputs = [
+    {'name': "eDP-1", 'scale': 1.5},
+    {'name': "Samsung Electric Company S27E360 0x304E4135", 'mode': "1920x1080@60Hz"},
+]
 
 anim_curve = 'jelly'
 
@@ -105,7 +108,7 @@ Coming from newm-next: the configuration stays the same, but outputs, keyboard a
 - [All options](https://github.com/CRAG666/newm-next-core/blob/main/doc/config.md)
 - [All actions](https://github.com/CRAG666/newm-next-core/blob/main/doc/actions.md)
 - [Agents](https://github.com/CRAG666/newm-next-core/blob/main/doc/agents.md): let Claude Code and others see and use the desktop
-- [Look and feel](https://github.com/CRAG666/newm-next-core/blob/main/doc/look_and_feel.md), [blocks](https://github.com/CRAG666/newm-next-core/blob/main/doc/blocks.md), [desktop shell](https://github.com/CRAG666/newm-next-core/blob/main/shell/README.md), [your own lock screen, launcher or bar](https://github.com/CRAG666/newm-next-core/blob/main/doc/components.md), [tips and tricks](https://github.com/CRAG666/newm-next-core/blob/main/doc/tips_and_tricks.md)
+- [Look and feel](https://github.com/CRAG666/newm-next-core/blob/main/doc/look_and_feel.md), [blocks](https://github.com/CRAG666/newm-next-core/blob/main/doc/blocks.md), [your own lock screen, launcher or bar](https://github.com/CRAG666/newm-next-core/blob/main/doc/components.md), [tips and tricks](https://github.com/CRAG666/newm-next-core/blob/main/doc/tips_and_tricks.md)
 
 ## Troubleshooting
 
