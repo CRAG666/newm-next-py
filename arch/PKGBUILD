@@ -1,0 +1,87 @@
+# Self-contained: newm-next-core and its wlroots are part of the package. Builds what is committed, not the working tree
+pkgname=newm-next-py-git
+pkgver=0.5.0.r0.g0000000.g0000000
+pkgrel=1
+pkgdesc='Wayland compositor arranging windows on an endless wall, configured in Python'
+arch=(x86_64 aarch64)
+url='https://github.com/newm-next/newm-next'
+license=(MIT)
+depends=(
+  cairo
+  glib2
+  glibc
+  lcms2
+  libdisplay-info.so
+  libdrm
+  libgdk_pixbuf-2.0.so
+  libglvnd
+  libinput.so
+  libjson-c.so
+  libliftoff.so
+  libpam.so
+  libpixman-1.so
+  libseat.so
+  libsystemd.so
+  libudev.so
+  libwayland-client.so
+  libwayland-server.so
+  libxcb
+  libxkbcommon.so
+  python
+  mesa
+  ttf-font
+  xcb-util-errors
+  xcb-util-renderutil
+  xcb-util-wm
+)
+makedepends=(git hwdata meson wayland-protocols xorg-xwayland)
+optdepends=(
+  'alacritty: Lock screen and launcher unless configured otherwise'
+  'brightnessctl: Brightness of screen and keyboard'
+  'libpulse: Volume (pactl) in the default configuration'
+  'quickshell: The desktop shell in /usr/share/newm/shell, or one of your own'
+  'wob: Shows volume and brightness in the default configuration'
+  'xdg-desktop-portal-gtk: File picker'
+  'xdg-desktop-portal-wlr: Screen sharing'
+  'xorg-xwayland: X11 programs'
+)
+provides=(newm wayland-compositor)
+conflicts=(newm)
+
+# Both repositories are expected next to each other, replace it to get them from somewhere else
+_repositories=file://$(realpath "$startdir/../..")
+source=(
+  "git+$_repositories/newm-next-core"
+  "git+$_repositories/newm-next-py"
+  'git+https://gitlab.freedesktop.org/wlroots/wlroots.git'
+)
+b2sums=(SKIP SKIP SKIP)
+
+pkgver() {
+  local version
+  version=$(sed -n "s/^\s*version: '\(.*\)',/\1/p" newm-next-py/meson.build)
+  printf '%s.r%s.g%s.g%s' "$version" \
+    "$(($(git -C newm-next-core rev-list --count HEAD) + $(git -C newm-next-py rev-list --count HEAD)))" \
+    "$(git -C newm-next-core rev-parse --short=7 HEAD)" "$(git -C newm-next-py rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd newm-next-core
+  git submodule init subprojects/wlroots
+  git config submodule.subprojects/wlroots.url "$srcdir/wlroots"
+  git -c protocol.file.allow=always submodule update subprojects/wlroots
+}
+
+build() {
+  arch-meson newm-next-core build-core -D wlroots:renderers=gles2
+  meson compile -C build-core
+  PKG_CONFIG_PATH=$srcdir/build-core/meson-uninstalled arch-meson newm-next-py build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build-core --no-rebuild --skip-subprojects --destdir "$pkgdir"
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+  install -Dm644 newm-next-py/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 newm-next-core/subprojects/wlroots/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.wlroots"
+}
