@@ -212,20 +212,28 @@ static const struct { const char* action, *parameters[3]; } signatures[] = {
     { "color_block", { "color" } },
     { "emit", { "name", "arg" } },
     { "ensure_locked", { "anim", "dim" } },
+    { "focus_mark", { "name" } },
     { "focus_view", { "view" } },
     { "go_to_next_block", { "delta" } },
+    { "jump", { "which", "everywhere" } },
     { "launch_app", { "cmd" } },
+    { "mark", { "name", "view" } },
     { "merge_focused_block", { "delta_i", "delta_j" } },
     { "move", { "delta_i", "delta_j" } },
     { "move_focused_view", { "di", "dj" } },
     { "move_in_stack", { "delta" } },
+    { "move_to_scratchpad", { "view" } },
     { "move_next_view", { "dv", "active_workspace" } },
     { "move_workspace", { "ds" } },
     { "name_block", { "name" } },
+    { "pin_focused_view", { "side" } },
     { "resize_focused_view", { "di", "dj" } },
     { "spawn", { "cmd" } },
     { "toggle_fullscreen", { "defined_state" } },
-    { "toggle_overview", { "only_active_workspace" } }
+    { "toggle_mark", { "name", "view" } },
+    { "toggle_overview", { "only_active_workspace" } },
+    { "toggle_scratchpad", { "view" } },
+    { "unmark", { "name", "view" } }
 };
 
 #define MAX_ARGUMENTS 8
