@@ -1,2 +1,0 @@
-file python
-run -c "from newm import run; run()"
