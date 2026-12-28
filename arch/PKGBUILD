@@ -39,7 +39,7 @@ optdepends=(
   'alacritty: Lock screen and launcher unless configured otherwise'
   'brightnessctl: Brightness of screen and keyboard'
   'libpulse: Volume (pactl) in the default configuration'
-  'quickshell: newm-next-shell, or a desktop shell of your own'
+  'quickshell: For a desktop shell of your own'
   'wob: Shows volume and brightness in the default configuration'
   'xdg-desktop-portal-gtk: File picker'
   'xdg-desktop-portal-wlr: Screen sharing'

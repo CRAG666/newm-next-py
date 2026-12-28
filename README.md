@@ -20,9 +20,9 @@ cd newm-next-py
 ./install.sh
 ```
 
-It asks for your terminal, your keyboard layout, and, if newm-next-shell is next to this directory, whether you want that desktop shell (bar, launcher, notifications, quick settings, lock screen). Then it installs the missing packages, builds newm, writes a configuration and adds newm to the login screen. Log out and choose "newm (python)", or run `start-newm` from a TTY.
+It asks for your terminal and your keyboard layout. Then it installs the missing packages, builds newm, writes a configuration and adds newm to the login screen. Log out and choose "newm (python)", or run `start-newm` from a TTY.
 
-Without questions: `./install.sh --yes --terminal kitty --keyboard azerty --no-shell`. `./install.sh --help` lists all options.
+Without questions: `./install.sh --yes --terminal kitty --keyboard azerty`. `./install.sh --help` lists all options.
 
 There is a package list for Arch Linux and its derivatives. On other distributions install the equivalents of the packages in `newm-next-core/installer/distros/arch.sh` yourself and use `--skip-packages`.
 
