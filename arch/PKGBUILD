@@ -8,12 +8,9 @@ url='https://github.com/newm-next/newm-next'
 license=(MIT)
 depends=(
   cairo
-  glib2
   glibc
-  lcms2
   libdisplay-info.so
   libdrm
-  libgdk_pixbuf-2.0.so
   libglvnd
   libinput.so
   libjson-c.so
@@ -34,10 +31,12 @@ depends=(
   xcb-util-renderutil
   xcb-util-wm
 )
-makedepends=(git hwdata meson wayland-protocols xorg-xwayland)
+makedepends=(gdk-pixbuf2 git hwdata lcms2 meson wayland-protocols xorg-xwayland)
 optdepends=(
   'alacritty: Lock screen and launcher unless configured otherwise'
   'brightnessctl: Brightness of screen and keyboard'
+  'gdk-pixbuf2: Wallpaper drawn by newm (background.path)'
+  'lcms2: Color profiles of displays'
   'libpulse: Volume (pactl) in the default configuration'
   'quickshell: For a desktop shell of your own'
   'wob: Shows volume and brightness in the default configuration'
