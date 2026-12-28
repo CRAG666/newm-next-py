@@ -14,7 +14,7 @@ def run(cmd):
     subprocess.Popen(cmd, shell=True, start_new_session=True)
 
 
-pywm = {
+wm = {
     'enable_xwayland': True,
     'xkb_layout': "@XKB_LAYOUT@",
     'xkb_variant': "@XKB_VARIANT@",

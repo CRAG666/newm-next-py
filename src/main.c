@@ -12,12 +12,13 @@
 #define MAX_DEPTH 32
 
 /*
- * Embeds Python to run the configuration. Everything a configuration imports from newm and pywm is defined here, and does
+ * Embeds Python to run the configuration. Everything a configuration imports from newm is defined here, and does
  * nothing but calling newm_action.
  */
 static pthread_t main_thread;
 static PyObject* table_type;
 static PyObject* layout;
+static PyObject* current; // What the configuration in use has defined, for eval
 
 static struct newm_value* to_value(PyObject* object, int depth);
 static PyObject* from_value(const struct newm_value* value);
@@ -274,6 +275,14 @@ static PyType_Slot layout_slots[] = {
 };
 static PyType_Spec layout_spec = { "newm.layout.Layout", sizeof(PyObject), 0, Py_TPFLAGS_DEFAULT | Py_TPFLAGS_DISALLOW_INSTANTIATION, layout_slots };
 
+/* newm.<action>, wherever there is no layout given */
+static PyObject* find_action(PyObject* self, PyObject* name){
+    const char* text = PyUnicode_AsUTF8(name);
+    if(text && newm_has_action(text)) return PyObject_GetAttr(layout, name);
+    return PyErr_Occurred() ? NULL : PyErr_Format(PyExc_AttributeError, "module 'newm' has no attribute %R", name);
+}
+static PyMethodDef find_action_definition = { "__getattr__", find_action, METH_O, NULL };
+
 /*
  * newm.view.View: A dict with attributes
  */
@@ -422,14 +431,16 @@ static bool create_modules(void){
     Py_DECREF(display_type);
 
     static const struct { const char* name; long value; } constants[] = {
-        { "PYWM_MOD_SHIFT", 1 }, { "PYWM_MOD_CAPS", 2 }, { "PYWM_MOD_CTRL", 4 }, { "PYWM_MOD_ALT", 8 },
-        { "PYWM_MOD_MOD2", 16 }, { "PYWM_MOD_MOD3", 32 }, { "PYWM_MOD_LOGO", 64 }, { "PYWM_MOD_MOD5", 128 },
-        { "PYWM_TRANSFORM_NORMAL", 0 }, { "PYWM_TRANSFORM_90", 1 }, { "PYWM_TRANSFORM_180", 2 }, { "PYWM_TRANSFORM_270", 3 },
-        { "PYWM_TRANSFORM_FLIPPED", 4 }, { "PYWM_TRANSFORM_FLIPPED_90", 5 }, { "PYWM_TRANSFORM_FLIPPED_180", 6 }, { "PYWM_TRANSFORM_FLIPPED_270", 7 }
+        { "MOD_SHIFT", 1 }, { "MOD_CAPS", 2 }, { "MOD_CTRL", 4 }, { "MOD_ALT", 8 },
+        { "MOD_MOD2", 16 }, { "MOD_MOD3", 32 }, { "MOD_LOGO", 64 }, { "MOD_MOD5", 128 },
+        { "TRANSFORM_NORMAL", 0 }, { "TRANSFORM_90", 1 }, { "TRANSFORM_180", 2 }, { "TRANSFORM_270", 3 },
+        { "TRANSFORM_FLIPPED", 4 }, { "TRANSFORM_FLIPPED_90", 5 }, { "TRANSFORM_FLIPPED_180", 6 }, { "TRANSFORM_FLIPPED_270", 7 }
     };
-    PyObject* pywm = PyImport_AddModule("pywm");
-    for(size_t i=0; pywm && i<sizeof(constants) / sizeof(constants[0]); i++) PyModule_AddIntConstant(pywm, constants[i].name, constants[i].value);
+    for(size_t i=0; i<sizeof(constants) / sizeof(constants[0]); i++) PyModule_AddIntConstant(newm, constants[i].name, constants[i].value);
     Py_DECREF(layout_type);
+    PyObject* getter = PyCFunction_New(&find_action_definition, NULL);
+    if(!getter || PyModule_AddObjectRef(newm, "__getattr__", getter)) return false;
+    Py_DECREF(getter);
     return !PyErr_Occurred();
 }
 
@@ -516,9 +527,27 @@ static struct newm_value* load(const char* path, char** error){
         config = NULL;
         *error = take_error();
     }
+    if(config) Py_XSETREF(current, Py_NewRef(names));
     Py_XDECREF(names);
     PyGILState_Release(gil);
     return config;
+}
+
+/* An expression or statements */
+static struct newm_value* eval(const char* code, char** error){
+    PyGILState_STATE gil = PyGILState_Ensure();
+    PyObject* compiled = current ? Py_CompileString(code, "eval", Py_eval_input) : NULL;
+    if(PyErr_Occurred() && PyErr_ExceptionMatches(PyExc_SyntaxError)){
+        PyErr_Clear();
+        compiled = Py_CompileString(code, "eval", Py_file_input);
+    }
+    PyObject* object = compiled ? PyEval_EvalCode(compiled, current, current) : NULL;
+    struct newm_value* value = object ? to_value(object, 0) : NULL;
+    if(PyErr_Occurred()) *error = take_error();
+    Py_XDECREF(object);
+    Py_XDECREF(compiled);
+    PyGILState_Release(gil);
+    return value;
 }
 
 int main(int argc, char** argv){
@@ -527,7 +556,8 @@ int main(int argc, char** argv){
         .extension = "py",
         .default_config = DEFAULT_CONFIG,
         .session_command = "start-newm",
-        .load = load
+        .load = load,
+        .eval = eval
     };
 
     PyConfig config;
@@ -548,6 +578,7 @@ int main(int argc, char** argv){
     PyThreadState* state = PyEval_SaveThread();
     int result = newm_main(argc, argv, &frontend);
     PyEval_RestoreThread(state);
+    Py_CLEAR(current);
     Py_CLEAR(layout);
     Py_CLEAR(table_type);
     for(size_t i=0; i<3; i++) Py_CLEAR(helper_types[i]);

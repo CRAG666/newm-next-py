@@ -2,7 +2,10 @@
 
 A Wayland compositor which arranges your windows on an endless wall instead of on numbered workspaces. You move around on it, zoom out to see more, and zoom in to focus. It is made for laptops and touchpads, and works just as well with the keyboard.
 
-![Overview of the wall with three blocks of windows](https://github.com/CRAG666/newm-next-core/blob/main/doc/images/blocks.jpg?raw=true)
+| | |
+|---|---|
+| ![Desktop with awww as wallpaper and widgets made with Quickshell](https://github.com/CRAG666/newm-next-core/blob/main/doc/images/desktop.jpg?raw=true) | ![Tiled windows](https://github.com/CRAG666/newm-next-core/blob/main/doc/images/windows.jpg?raw=true) |
+| ![Overview of the wall with two blocks of windows](https://github.com/CRAG666/newm-next-core/blob/main/doc/images/blocks.jpg?raw=true) | ![Switching windows with a launcher made with Quickshell](https://github.com/CRAG666/newm-next-core/blob/main/doc/images/window-switcher.jpg?raw=true) |
 
 This is newm with its configuration in Python. newm itself is written in C and lives in [newm-next-core](https://github.com/CRAG666/newm-next-core), this repository only embeds Python to read `config.py`. The same with Lua: [newm-next-lua](https://github.com/CRAG666/newm-next-lua).
 
@@ -30,6 +33,7 @@ There is a package list for Arch Linux and its derivatives. On other distributio
 | `~/.local/bin/`                                        | `start-newm`, `newmctl`, `newm-panel` and `newm-py-update` |
 | `/usr/share/wayland-sessions/newm-python-user.desktop` | The entry on the login screen                           |
 | `~/.cache/newm/newm_log`                               | The log, the one of the previous run is `newm_log.old`  |
+| `~/.cache/newm/shaders`                                | Compiled shaders, only with NVIDIA. Can be deleted      |
 
 `newm-py-update` updates, `./install.sh uninstall` removes everything but the configuration, the logs and the system packages.
 
@@ -92,14 +96,15 @@ def key_bindings(layout):
     ]
 ```
 
-`layout.<action>` calls into newm. `newm.helper` has `BacklightManager`, `WobRunner`, `PaCtl` and `BarDisplay`. Every action has to be called from the main thread, not from threads started by the configuration.
+`layout.<action>` calls into newm. `newm.helper` has `BacklightManager`, `WobRunner`, `PaCtl` and `BarDisplay`. `import newm` gives the same as `newm.<action>` anywhere, e.g. `newm.on("window_open", function)`, see [scripting](https://github.com/CRAG666/newm-next-core/blob/main/doc/scripting.md). Every action has to be called from the main thread, not from threads started by the configuration.
 
-Coming from newm-next: the configuration stays the same and it is still started by `start-newm`, but `newm-cmd` is `newmctl` and `newm-panel-basic` is `newm-panel`.
+Coming from newm-next: the configuration stays the same, but outputs, keyboard and pointer are in `outputs` and `wm`, and constants like `TRANSFORM_90` are in `newm`. It is still started by `start-newm`, `newm-cmd` is `newmctl` and `newm-panel-basic` is `newm-panel`.
 
 `Super+Shift+c` or `newmctl update-config` applies changes. If there is an error the previous configuration stays in use.
 
 - [All options](https://github.com/CRAG666/newm-next-core/blob/main/doc/config.md)
 - [All actions](https://github.com/CRAG666/newm-next-core/blob/main/doc/actions.md)
+- [Agents](https://github.com/CRAG666/newm-next-core/blob/main/doc/agents.md): let Claude Code and others see and use the desktop
 - [Look and feel](https://github.com/CRAG666/newm-next-core/blob/main/doc/look_and_feel.md), [blocks](https://github.com/CRAG666/newm-next-core/blob/main/doc/blocks.md), [desktop shell](https://github.com/CRAG666/newm-next-core/blob/main/shell/README.md), [your own lock screen, launcher or bar](https://github.com/CRAG666/newm-next-core/blob/main/doc/components.md), [tips and tricks](https://github.com/CRAG666/newm-next-core/blob/main/doc/tips_and_tricks.md)
 
 ## Troubleshooting

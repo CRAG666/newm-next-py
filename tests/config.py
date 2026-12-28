@@ -1,8 +1,9 @@
 import module
+import newm
 from newm.helper import BacklightManager, BarDisplay, PaCtl, WobRunner
 from newm.layout import Layout
 from newm.view import View
-from pywm import PYWM_MOD_LOGO
+from newm import MOD_LOGO
 
 anim_time = .1
 panels = {'lock': {'cmd': "true"}, 'launcher': {'cmd': "true"}}
@@ -26,6 +27,9 @@ def fails(error, function, *args, **kwargs):
     raise AssertionError("%s should fail" % function)
 
 
+newm.cancel(newm.on("window_open", print))
+
+
 def key_bindings(layout):
     global instance
     assert isinstance(layout, Layout)
@@ -34,7 +38,7 @@ def key_bindings(layout):
 
 
 def on_startup():
-    assert module.answer == 42 and PYWM_MOD_LOGO == 64
+    assert module.answer == 42 and MOD_LOGO == 64
     assert instance.is_locked() is False
     assert instance.get_active_workspace() == 0
     assert instance.views() == [] and instance.find_focused_view() is None
@@ -49,8 +53,14 @@ def on_startup():
         PaCtl(99, display).mute()
         BacklightManager(args="--device=none", bar_display=display).set(.5)
     assert Display.values == shown == [0]
+    fails(AttributeError, lambda: newm.nonsense)
+    newm.exec("newmctl -p eval 'module.answer + 1'; newmctl -p eval 'answer = 3'; newmctl -p eval answer; exit 3", finish)
+
+
+def finish(output, status):
+    assert output.split() == ["43", "3"] and status == 3, output
     print("STARTED", flush=True)
-    instance.update_config()
+    newm.after(.01, instance.update_config)
 
 
 def on_reconfigure():
