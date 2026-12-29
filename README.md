@@ -93,8 +93,8 @@ anim_curve = 'jelly'
 
 def key_bindings(layout):
     return [
-        ("L-Return", lambda: layout.spawn("foot")),
-        ("L-Left", lambda: layout.move(-1, 0)),
+        ("L-Return", layout.spawn, "foot"),
+        ("L-Left", layout.move, -1, 0),
         ("L-f", layout.toggle_fullscreen),
     ]
 ```

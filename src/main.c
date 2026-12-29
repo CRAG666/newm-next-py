@@ -74,16 +74,18 @@ static void destroy_function(void* data){
     PyGILState_Release(gil);
 }
 
-/* Where to find it, or the name of what is not written in Python */
+/* The name, or where to find a lambda */
 static char* describe_function(PyObject* function){
     char* description = NULL;
-    PyObject* code = PyObject_GetAttrString(function, "__code__");
+    PyObject* own_name = PyObject_GetAttrString(function, "__name__");
+    bool is_lambda = own_name && PyUnicode_Check(own_name) && PyUnicode_CompareWithASCIIString(own_name, "<lambda>") == 0;
+    PyObject* code = is_lambda ? PyObject_GetAttrString(function, "__code__") : NULL;
     PyObject* file = code ? PyObject_GetAttrString(code, "co_filename") : NULL;
     PyObject* line = code ? PyObject_GetAttrString(code, "co_firstlineno") : NULL;
     PyErr_Clear();
     /* That of an action is self, see layout_getattro */
     PyObject* self = file ? NULL : PyObject_GetAttrString(function, "__self__");
-    PyObject* name = file ? NULL : self && PyUnicode_Check(self) ? Py_NewRef(self) : PyObject_GetAttrString(function, "__name__");
+    PyObject* name = file ? NULL : self && PyUnicode_Check(self) ? Py_NewRef(self) : Py_XNewRef(own_name);
     const char* path = file ? PyUnicode_AsUTF8(file) : name ? PyUnicode_AsUTF8(name) : NULL;
     if(path && line){
         const char* base = strrchr(path, '/');
@@ -97,6 +99,7 @@ static char* describe_function(PyObject* function){
     Py_XDECREF(line);
     Py_XDECREF(file);
     Py_XDECREF(code);
+    Py_XDECREF(own_name);
     return description;
 }
 
@@ -173,6 +176,9 @@ static PyObject* from_value(const struct newm_value* value){
         return PyFloat_FromDouble(value->number);
     case NEWM_STRING: return PyUnicode_DecodeUTF8(value->string, strlen(value->string), "replace");
     case NEWM_LAYOUT: return Py_NewRef(layout);
+    case NEWM_FUNCTION:
+        if(value->function.call == call_function) return Py_NewRef(value->function.data);
+        Py_RETURN_NONE;
     case NEWM_LIST:
     case NEWM_TABLE: {
         PyObject* items = value->type == NEWM_LIST ? PyList_New(0) : PyObject_CallNoArgs(table_type);

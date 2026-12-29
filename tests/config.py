@@ -30,11 +30,19 @@ def fails(error, function, *args, **kwargs):
 newm.cancel(newm.on("window_open", print))
 
 
+pressed = []
+
+
+def named(number):
+    pass
+
+
 def key_bindings(layout):
     global instance
     assert isinstance(layout, Layout)
     instance = layout
-    return [("L-x", layout.close_focused_view), ("L-y", lambda: layout.ensure_locked(dim=True))]
+    return [("L-x", layout.close_focused_view), ("L-y", lambda: layout.ensure_locked(dim=True)),
+            ("L-z", lambda callback, x, y: callback(x + y), pressed.append, 40, 2), ("L-w", named, 1)]
 
 
 def on_startup():
@@ -47,6 +55,9 @@ def on_startup():
     fails(AttributeError, lambda: instance.nonsense)
     assert "Unknown view" in fails(RuntimeError, instance.focus_view, 77)
     fails(TypeError, instance.move, 1, nonsense=1)
+    instance.press_binding("L-z")
+    assert pressed == [42]
+    assert instance.press_binding("L-w") is None
     wob.display(.5)
     shown = []
     for display in (Display(), shown.append):
@@ -54,11 +65,11 @@ def on_startup():
         BacklightManager(args="--device=none", bar_display=display).set(.5)
     assert Display.values == shown == [0]
     fails(AttributeError, lambda: newm.nonsense)
-    newm.exec("newmctl -p eval 'module.answer + 1'; newmctl -p eval 'answer = 3'; newmctl -p eval answer; exit 3", finish)
+    newm.exec("newmctl binds | grep -c 'named 1\\|append 40 2'; newmctl -p eval 'module.answer + 1'; newmctl -p eval 'answer = 3'; newmctl -p eval answer; exit 3", finish)
 
 
 def finish(output, status):
-    assert output.split() == ["43", "3"] and status == 3, output
+    assert output.split() == ["2", "43", "3"] and status == 3, output
     print("STARTED", flush=True)
     newm.after(.01, instance.update_config)
 
