@@ -8,6 +8,7 @@ url='https://github.com/newm-next/newm-next'
 license=(MIT)
 depends=(
   cairo
+  libpng
   glibc
   libdisplay-info.so
   libdrm
