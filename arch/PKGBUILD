@@ -9,6 +9,7 @@ license=(MIT)
 depends=(
   cairo
   libpng
+  glib2
   glibc
   libdisplay-info.so
   libdrm
